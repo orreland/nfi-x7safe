@@ -11,7 +11,8 @@ run_backtest.py / run_walk_forward.py don't cover:
      so - as is standard practice in the freqtrade community - we use the
      configurable per-trade `fee` as a slippage *proxy* and re-run the same
      18-month backtest at multiple fee levels (0.10% baseline / 0.15% /
-     0.20% / 0.30% round-trip-equivalent) to see how much of the edge
+     0.20% / 0.30% PER SIDE - freqtrade charges `fee` on entry and again on exit,
+     so 0.10% per side = about 0.20% round trip) to see how much of the edge
      survives realistic-to-pessimistic execution cost.
 
   2. Pair-concentration check: re-reads the trades from an existing backtest
@@ -53,7 +54,7 @@ def fee_sweep(start: str, end: str, strategy: str, fee_levels_pct: list[float]) 
     for fee_pct in fee_levels_pct:
         cfg = write_fee_config(fee_pct, tmp_dir)
         tag = f"stress-fee-{fee_pct}pct-{start}-{end}"
-        print(f"[fee_sweep] running backtest at fee={fee_pct}% round-trip...")
+        print(f"[fee_sweep] running backtest at fee={fee_pct}% per side (x2 round trip)...")
         try:
             m = run_backtest(start, end, tag=tag, strategy=strategy, extra_configs=[cfg])
             rows.append(
@@ -124,7 +125,7 @@ def main() -> int:
     report: dict = {"start": args.start, "end": args.end, "strategy": args.strategy}
 
     if not args.skip_fee_sweep:
-        report["fee_sweep_pct_round_trip"] = fee_sweep(args.start, args.end, args.strategy, args.fee_levels_pct)
+        report["fee_sweep_pct_per_side"] = fee_sweep(args.start, args.end, args.strategy, args.fee_levels_pct)
 
     if args.concentration_from:
         conc_source = Path(args.concentration_from)
@@ -140,8 +141,8 @@ def main() -> int:
     out_path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
 
     print("\n===== STRESS TEST SUMMARY =====")
-    if "fee_sweep_pct_round_trip" in report:
-        for row in report["fee_sweep_pct_round_trip"]:
+    if "fee_sweep_pct_per_side" in report:
+        for row in report["fee_sweep_pct_per_side"]:
             if "error" in row:
                 print(f"  fee={row['fee_pct']}%: ERROR")
             else:

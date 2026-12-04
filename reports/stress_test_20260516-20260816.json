@@ -2,7 +2,7 @@
   "start": "20260516",
   "end": "20260816",
   "strategy": "NostalgiaForInfinityX7",
-  "fee_sweep_pct_round_trip": [
+  "fee_sweep_pct_per_side": [
     {
       "fee_pct": 0.1,
       "trades": 40,
