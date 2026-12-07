@@ -231,15 +231,28 @@ def trades(path: str, since: str, by: str = "close_date") -> dict:
 
 def n25_stop_check() -> list:
     """NFI trades opened under N25, open or closed: (id, pair, tag, is_open, close_date,
-    DB stop / first entry, latest exchange stop order / first entry).
-    Non-rebuy should be 0.75, rebuy 0.85."""
+    DB stop / first entry, latest exchange stop order / first entry,
+    latest exchange stop order / average entry).
+    Non-rebuy should be 0.75, rebuy 0.85. After a further entry freqtrade re-applies the
+    stop percentage to the new average entry (recalc_trade_from_orders), and a stop never
+    moves down, so after DCA a non-rebuy stop sits at 0.75 of the first entry or of the
+    average entry, whichever is higher (M2, 2026-11-24)."""
     c = db(NFI_DB)
     first = ("(select coalesce(o2.average,o2.price) from orders o2 where o2.ft_trade_id=t.id "
              "and o2.ft_order_side='buy' and o2.status='closed' order by o2.id limit 1)")
+    last_stop = ("(select o.stop_price from orders o where o.ft_trade_id=t.id and o.ft_order_side='stoploss' "
+                 "and o.stop_price is not null order by o.id desc limit 1)")
     q = (f"select t.id, t.pair, trim(t.enter_tag), t.is_open, t.close_date, round(t.stop_loss/{first},3), "
-         f"(select round(o.stop_price/{first},3) from orders o where o.ft_trade_id=t.id and o.ft_order_side='stoploss' "
-         f"and o.stop_price is not null order by o.id desc limit 1) from trades t where t.open_date>=? order by t.id")
+         f"round({last_stop}/{first},3), round({last_stop}/t.open_rate,3) "
+         f"from trades t where t.open_date>=? order by t.id")
     return c.execute(q, (N25_SINCE,)).fetchall()
+
+
+def n25_stop_bad(s) -> bool:
+    """A non-rebuy exchange stop that is at neither 0.75 x first entry nor 0.75 x average entry
+    (the -15% stop would be 0.85 against both)."""
+    ex_first, ex_avg = s[6], s[7]
+    return ex_first is not None and ex_first > 0.8 and (ex_avg is None or ex_avg > 0.8)
 
 
 def hard_stop_set_lines() -> int:
@@ -312,8 +325,9 @@ def collect(state: dict, events_since: datetime = None) -> dict:
     nfi_3d = sum(r[3] or 0 for r in nfi["closed"])
     if nfi_3d < -0.02 * NFI_WALLET:
         alerts.append((f"pnl3d:{since}", f"X7Safe 本期合计亏损 {nfi_3d:.2f} USDT（超过 2%）", False))
-    for tid, pair, tag, is_open, closed_at, db_ratio, ex_ratio in stops:
-        if is_rebuy(tag) or ex_ratio is None or ex_ratio <= 0.8:
+    for s in stops:
+        tid, pair, tag, is_open, closed_at, db_ratio, ex_ratio, ex_avg = s
+        if is_rebuy(tag) or not n25_stop_bad(s):
             continue
         if is_open or closed_at >= ev:
             alerts.append((f"n25:{tid}", f"N25 可能没生效：{pair}（普通交易）交易所止损在首仓价 ×{ex_ratio}（应为 ×0.75）", bool(is_open)))
@@ -352,12 +366,12 @@ def build_report(c: dict, hs_set: int) -> str:
         f"{sum(n25_rows):+.2f} USDT，盈亏比 {pf(n25_rows)}",
     ]
     normal = [s for s in c["stops"] if not is_rebuy(s[2])]
-    bad = [s for s in normal if s[6] is not None and s[6] > 0.8]
+    bad = [s for s in normal if n25_stop_bad(s)]
     missing = [s for s in normal if s[6] is None]
     if not normal:
         lines.append(f"🔍 N25 止损检查：新规则下还没有普通交易（HARD-STOP-SET 日志 {hs_set} 条）")
     else:
-        verdict = ("⚠️ 止损不在 ×0.75：" + "、".join(f"{s[1]} ×{s[6]}" for s in bad)) if bad else "交易所止损都挂在首仓价 ×0.75 ✅"
+        verdict = ("⚠️ 止损不在 ×0.75：" + "、".join(f"{s[1]} ×{s[6]}" for s in bad)) if bad else "交易所止损都在首仓价（或加仓后均价）×0.75 ✅"
         if missing:
             verdict += "；没找到交易所止损单：" + "、".join(s[1] for s in missing)
         lines.append(f"🔍 N25 止损检查：新规则下普通交易 {len(normal)} 笔（持仓中 {sum(1 for s in normal if s[3])}），"

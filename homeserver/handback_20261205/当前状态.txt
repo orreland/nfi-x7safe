@@ -1,0 +1,26 @@
+﻿更新时间：2026-12-05 20:42（UTC 12:42），每 5 分钟更新一次
+
+Docker：正常
+n7_original_dryrun：运行中，已连续运行 296 小时 10 分；最后心跳 48 秒前；这次新增错误 0 条（另有网络类 0 条）；持仓 3，已平仓 14，已实现盈亏 211.98 USDT
+x7safe_home_dryrun：运行中，已连续运行 296 小时 10 分；最后心跳 19 秒前；这次新增错误 0 条（另有网络类 0 条）；持仓 2，已平仓 22，已实现盈亏 -12.69 USDT
+futS5_dryrun：运行中，已连续运行 294 小时 56 分；最后心跳 0 秒前；这次新增错误 0 条（另有网络类 0 条）；持仓 2，已平仓 15，已实现盈亏 -44.36 USDT；回撤刹车未触发（权益最高 10499.08）
+Wi-Fi：已连接；系统判断能上网：是；这 5 分钟断开 0 次
+币安：通，238 毫秒；本机时钟差 54 毫秒
+内存剩 4.7 GB；C 盘剩 56.2 GB；D 盘剩 352 GB；Windows 开机时间 11-23 12:32:23（UTC 04:32）
+
+最近 15 条事件（全部在 events.log，带【注意】的要看一下）：
+  12-05 07:47:31（UTC 23:47）  n7_original_dryrun 平仓 2 笔，这几笔盈亏 21.47 USDT（累计已平 13 笔，已实现盈亏 203.36 USDT）
+  12-05 07:47:31（UTC 23:47）  x7safe_home_dryrun 持仓数 3 → 2
+  12-05 07:47:31（UTC 23:47）  x7safe_home_dryrun 平仓 2 笔，这几笔盈亏 21.14 USDT（累计已平 20 笔，已实现盈亏 -47.20 USDT）
+  12-05 07:52:31（UTC 23:52）  n7_original_dryrun 持仓数 3 → 4
+  12-05 07:52:31（UTC 23:52）  x7safe_home_dryrun 持仓数 2 → 3
+  12-05 07:57:31（UTC 23:57）  x7safe_home_dryrun 持仓数 3 → 4
+  12-05 08:07:31（UTC 00:07）  n7_original_dryrun 有 505 条网络或实时推送类错误（多数会自己恢复）。第一条：Task was destroyed but it is pending!
+  12-05 08:07:31（UTC 00:07）  x7safe_home_dryrun 有 505 条网络或实时推送类错误（多数会自己恢复）。第一条：Task was destroyed but it is pending!
+  12-05 11:27:31（UTC 03:27）  x7safe_home_dryrun 持仓数 4 → 3
+  12-05 11:27:31（UTC 03:27）  x7safe_home_dryrun 平仓 1 笔，这几笔盈亏 30.02 USDT（累计已平 21 笔，已实现盈亏 -17.18 USDT）
+  12-05 13:22:31（UTC 05:22）  x7safe_home_dryrun 持仓数 3 → 2
+  12-05 13:22:31（UTC 05:22）  x7safe_home_dryrun 平仓 1 笔，这几笔盈亏 4.49 USDT（累计已平 22 笔，已实现盈亏 -12.69 USDT）
+  12-05 13:40:11（UTC 05:40）  futS5_dryrun 每日刹车状态：GUARD [2026-12-05 05:40:00+00:00] equity=9870.08 peak=10499.08 dd=0.0599 tripped=False updates=3456 fallbacks=0 blocked_entries=0 blocked_adds=0
+  12-05 15:37:31（UTC 07:37）  n7_original_dryrun 持仓数 4 → 3
+  12-05 15:37:31（UTC 07:37）  n7_original_dryrun 平仓 1 笔，这几笔盈亏 8.62 USDT（累计已平 14 笔，已实现盈亏 211.98 USDT）

@@ -1,0 +1,8 @@
+{
+  // Research downloads only: ccxt 4.5.73 makes a private spot call when apiKey is "" (not None).
+  // Setting it to null here keeps public-only market loading. Never used by a trading bot.
+  "exchange": {
+    "ccxt_config": {"apiKey": null, "secret": null},
+    "ccxt_async_config": {"apiKey": null, "secret": null}
+  }
+}

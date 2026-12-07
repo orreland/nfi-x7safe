@@ -46,3 +46,4 @@ configs/*_secret.json
 /user_data/data_funding/
 /user_data/tradesv3.t1-dryrun.sqlite*
 /user_data/data_t3/
+/user_data/data_ct20/

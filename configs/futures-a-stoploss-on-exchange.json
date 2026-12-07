@@ -1,0 +1,17 @@
+{
+  // Home futures dry-run (reports/HOME_DRYRUN_PLAN_2026-11-16.md): same order types as the cloud X7Safe
+  // dry-run (configs/local-overrides-dryrun.json). With stoploss_on_exchange=true, X7Safe.confirm_trade_exit
+  // lets the safety layer's hard stops through; without it upstream X7 denies every stop_loss exit
+  // (backtest: unless price is already past the liquidation price), i.e. the hard stops never act.
+  "order_types": {
+    "entry": "limit",
+    "exit": "limit",
+    "emergency_exit": "market",
+    "force_entry": "limit",
+    "force_exit": "market",
+    "stoploss": "market",
+    "stoploss_on_exchange": true,
+    "stoploss_on_exchange_interval": 60,
+    "stoploss_on_exchange_limit_ratio": 0.99
+  }
+}

@@ -99,6 +99,15 @@
    - `HEARTBEAT_PLAN_2026-12-04.md`；
    - 脚本：`scripts/run_stop_grid.sh`、`scripts/nfi_backtest_lib.py`、`scripts/compare_parity.py`、`scripts/deploy/tg_monitor.py`。
 
+**数据在哪：**
+- `dryrun_backups/`：云上模拟盘数据库的快照，是 SQLite 文件，可以直接查 `trades` 和 `orders` 表。
+  - X7Safe：`nfi-dryrun-*.sqlite`，最新一份是 20261207，共 110 笔。
+  - V3：`v3-dryrun-*.sqlite`，最新一份是 20261207，共 45 笔。
+- `homeserver/trades_20261205/`：家用电脑上三个机器人截至 12-05 的全部交易明细（CSV）。
+- `homeserver/handback_20261205/`：家用电脑的运行回报、检测程序的输出和部署记录。
+- `reports/baselines/` 和 `reports/*.json`：回测结果的汇总。
+- **不在仓库里：**原始行情数据（约 2 GB）和回测原始结果（约 2 GB）。它们太大，而且可以重新生成：行情用 `scripts/download_data.sh` 下载，回测用 `scripts/run_stop_grid.sh` 重跑。
+
 不用看：
 - `reports/archive/` 和 `scratch/`，除非任务需要；
 - `HANDOVER.md` 已经比较旧，以本文件为准。

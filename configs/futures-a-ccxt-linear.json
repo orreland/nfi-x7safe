@@ -1,0 +1,8 @@
+{
+  // Futures research only (reports/FUTURES_A_2026-11-12.md). Load only linear (USDT-M) markets:
+  // ccxt 4.5.73 adds a private spot call when apiKey is "" , which fails without keys.
+  "exchange": {
+    "ccxt_config": {"options": {"fetchMarkets": {"types": ["linear"]}}},
+    "ccxt_async_config": {"options": {"fetchMarkets": {"types": ["linear"]}}}
+  }
+}
